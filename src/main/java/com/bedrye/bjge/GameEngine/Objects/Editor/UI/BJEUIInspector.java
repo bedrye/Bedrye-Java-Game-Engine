@@ -6,13 +6,8 @@ import com.bedrye.bjge.GameEngine.Objects.Object3DAbstract;
 import com.bedrye.bjge.GameEngine.Scripts.MainBehaviour;
 import com.bedrye.bjge.GameEngine.Util.Annotation.InspectorVisible;
 import com.bedrye.bjge.GameEngine.Util.BJEResource;
-import com.bedrye.bjge.GameEngine.Util.Commands.ObjectFieldChangeCommand;
-import com.bedrye.bjge.GameEngine.Util.Commands.ObjectAddScriptCommand;
-import com.bedrye.bjge.GameEngine.Util.Commands.ObjectRemoveScriptCommand;
-import com.bedrye.bjge.GameEngine.Util.Interfaces.ICommand;
+import com.bedrye.bjge.GameEngine.Util.Commands.*;
 import imgui.ImGui;
-import imgui.type.*;
-import org.joml.Vector3f;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -21,17 +16,23 @@ import java.util.*;
 
 public class BJEUIInspector extends BJEUIWindow  {
 
-    private ArrayList<BJEUIField> fields = new ArrayList<>();
-    private Object3DAbstract object3DAbstract;
-    private ICommand command;
-
+    //private ArrayList<BJEUIField> fields = new ArrayList<>();
+    private BJEUIInspectorObjectContext objectContext = new BJEUIInspectorObjectContext(null,new ArrayList<>());
+    //private Object3DAbstract object3DAbstract;
     public Object3DAbstract getObject3DAbstract() {
-        return object3DAbstract;
+        return objectContext.object3DAbstract;
     }
-
+    public BJEUIInspectorObjectContext getObjectContext() {
+        return objectContext;
+    }
+    public void setObjectContext(BJEUIInspectorObjectContext objectContext){
+        this.objectContext = objectContext;
+        if(objectContext.fields.isEmpty()&&objectContext.object3DAbstract!=null){
+            inspectTransformation(objectContext.object3DAbstract);
+        }
+    }
     public void setObject3DAbstract(Object3DAbstract object3DAbstract) {
-        this.object3DAbstract = object3DAbstract;
-        fields.clear();
+        objectContext = new BJEUIInspectorObjectContext(object3DAbstract,new ArrayList<>());
         if (object3DAbstract!=null) {
             inspectTransformation(object3DAbstract);
         }
@@ -40,7 +41,7 @@ public class BJEUIInspector extends BJEUIWindow  {
 
 
     public void update() {
-        if(object3DAbstract !=null) {
+        if(objectContext.object3DAbstract !=null) {
             ImGui.begin("Inspector");
             try {
 
@@ -57,15 +58,11 @@ public class BJEUIInspector extends BJEUIWindow  {
 
             ImGui.end();
 
-            if(command!=null) {
-                EngineManager.getInstance().getBjeCommandManager().executeCommand(command);
-                command = null;
-            }
             }
 
         }
 
-        private List<Field> joinArrays(Field[] f1,Field[] fp2){
+        private static List<Field> joinArrays(Field[] f1, Field[] fp2){
 
 
             List<Field> n = new ArrayList<>();
@@ -80,12 +77,12 @@ public class BJEUIInspector extends BJEUIWindow  {
             Collections.addAll(n,f1);
             return n;
         }
-        public void initialInspection(Object o){
+        public static void initialInspection(Object o,ArrayList<BJEUIField> fs){
             try {
                 List<Field> fields = joinArrays(o.getClass().getFields(), o.getClass().getDeclaredFields());
                 //inspectTransformation(object3DAbstract);
                 for (Field field : fields) {
-                    fieldCheck(field, o);
+                    fs.add(fieldCheck(field, o));
 
                 }
             }
@@ -96,8 +93,8 @@ public class BJEUIInspector extends BJEUIWindow  {
 
         }
         public void showFields(){
-            ImGui.pushID(object3DAbstract.getClass().getSimpleName());
-            for (BJEUIField field : fields) {
+            ImGui.pushID(objectContext.object3DAbstract.getClass().getSimpleName());
+            for (BJEUIField field : objectContext.fields) {
             field.showField();
             }
             ImGui.popID();
@@ -145,64 +142,57 @@ public class BJEUIInspector extends BJEUIWindow  {
 
 
 
-    public void fieldCheck(Field field,Object object) throws IllegalAccessException {
+    private static BJEUIField fieldCheck(Field field,Object object) throws IllegalAccessException {
 
         if (BJEResource.class.isAssignableFrom(field.getType())){
-            fields.add(new BJEUIResourceField(field,object));
-            return;
+            return new BJEUIResourceField(field,object);
+
         }
         switch (field.getType().getSimpleName()) {
             case "boolean":
-                fields.add(new BJEUIBoolField(field,object));
-                break;
+                return new BJEUIBoolField(field,object);
+
 
             case "int":
-                fields.add(new BJEUIIntField(field,object));
+                return  new BJEUIIntField(field,object);
 
-                break;
+
 
             case "float":
-                fields.add(new BJEUIFloatField(field,object));
+                return new BJEUIFloatField(field,object);
 
-                break;
+
             case "double":
-                fields.add(new BJEUIDoubleField(field,object));
+                return new BJEUIDoubleField(field,object);
 
-                break;
+
             case "String":
-                fields.add(new BJEUIStringField(field,object));
-                break;
-            case "Vector3f":
-                fields.add(new BJEUIVector3fField(field,object));
+                return new BJEUIStringField(field,object);
 
-            break;
+            case "Vector3f":
+                return new BJEUIVector3fField(field,object);
+
             default:
-                ImGui.text(field.getType().getSimpleName() + " " + field.getName());
-                break;
+                return new BJEUITextField("field.getType().getSimpleName() + \" \" + field.getName()");
+
         }
     }
     public void inspectTransformation(Object3DAbstract object){
 
-        fields.add(new BJEUITransformPositionField(object,"Position"));
-        fields.add(new BJEUITransformRotationField(object,"Rotation"));
-        fields.add(new BJEUITransformScaleField(object,"Scale"));
-        initialInspection(object3DAbstract);
+        objectContext.fields.add(new BJEUITransformPositionField(object,"Position"));
+        objectContext.fields.add(new BJEUITransformRotationField(object,"Rotation"));
+        objectContext.fields.add(new BJEUITransformScaleField(object,"Scale"));
+        initialInspection(objectContext.object3DAbstract,objectContext.fields);
 
-        fields.add(new BJEUITextField("Scripts"));
+        objectContext.fields.add(new BJEUITextField("Scripts"));
         Iterator<MainBehaviour> i = object.getScriptList().iterator();
         int count = 0;
         while (i.hasNext())
         {
              MainBehaviour main = i.next();
 
-                fields.add(new BJEUIPush(count+""));
-                count++;
-                fields.add(new BJEUISeparatorField());
-                fields.add(new BJEUITextField(main.getClass().getSimpleName()));
-                initialInspection(main);
-                fields.add(new BJEUIButtonField(new ObjectRemoveScriptCommand(main,object),"-"));
-                fields.add(new BJEUIPop());
-
+            objectContext.fields.add(new BJEUIScriptSection(main,this,count));
+            count++;
 
         }
 
@@ -221,7 +211,7 @@ public class BJEUIInspector extends BJEUIWindow  {
             ) {
                 if (ImGui.button(beh.getClass().getSimpleName())) {
                     try {
-                        command = new ObjectAddScriptCommand(beh.getClass().getConstructor().newInstance(),getObject3DAbstract());
+                        EngineManager.getInstance().getBjeCommandManager().executeCommand(new UIObjectAddScriptCommand(beh.getClass().getConstructor().newInstance(),getObject3DAbstract(),this,getObject3DAbstract().getScriptList().size()));
 
                     } catch (InstantiationException | InvocationTargetException | IllegalAccessException |
                              NoSuchMethodException e) {
@@ -240,10 +230,11 @@ public class BJEUIInspector extends BJEUIWindow  {
 
         if (payload != null) {
 
-            command = new ObjectFieldChangeCommand<>(field,o,payload);
+            EngineManager.getInstance().getBjeInternalCommandManager().addToQueue(new ObjectFieldChangeCommand<>(field,o,payload));
         }
 
     }
+
 
 
 }

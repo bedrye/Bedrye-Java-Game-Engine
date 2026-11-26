@@ -65,6 +65,7 @@ public class EngineManager {
     private BJEGameLogic bjeGameLogic;
     private BJECommandManager bjeCommandManager;
     private BJEShortcutManager bjeShortcutManager;
+    private BJEInternalCommandManager bjeInternalCommandManager;
 
     private boolean isInEditMode=true;
     public BJEShortcutManager getBjeShortcutManager() {
@@ -186,7 +187,7 @@ public class EngineManager {
         bjeShortcutManager= new BJEShortcutManager();
         bjeGameLogic = new BJEGameLogic();
         editorScene = new BJEEditorScene();
-
+        bjeInternalCommandManager = new BJEInternalCommandManager();
         setActiveScene(editorScene);
         glEnable(GL_CULL_FACE);
 
@@ -222,6 +223,7 @@ public class EngineManager {
             bjeGameLogic.preRender();
             bjeGameLogic.render();
             bjeGameLogic.renderGizmos();
+            bjeInternalCommandManager.update();
             bjeFrameBuffer.unbind();
             bjeResourceManager.update();
             glfwSwapBuffers(windowAddress);
@@ -400,5 +402,10 @@ public class EngineManager {
     public BJEEditorScene getEditorScene() {
         return editorScene;
     }
+
+    public BJEInternalCommandManager getBjeInternalCommandManager() {
+        return bjeInternalCommandManager;
+    }
+
 }
 

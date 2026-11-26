@@ -41,6 +41,14 @@ public abstract class Scene implements IGameSpace {
     public BJEUIWindow findWindowByName(String name){
         return bjeuiWindows.stream().filter(x -> x.getName().equals(name) ).findFirst().get();
     }
+    public <T extends BJEUIWindow> T getComponent(Class<T> type) {
+        for (BJEUIWindow window : bjeuiWindows) {
+            if (type.isInstance(window)) {
+                return type.cast(window);
+            }
+        }
+        return null;
+    }
 
     @JsonIgnore
     private ShaderProgram shaderProgram;

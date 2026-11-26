@@ -6,6 +6,9 @@ import com.bedrye.bjge.GameEngine.EngineManager;
 import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEUIInspector;
 import com.bedrye.bjge.GameEngine.Scripts.MainBehaviour;
 import com.bedrye.bjge.GameEngine.Util.Annotation.EditorBehaviour;
+import com.bedrye.bjge.GameEngine.Util.Commands.ObjectDeleteCommand;
+import com.bedrye.bjge.GameEngine.Util.Interfaces.ICommand;
+import com.bedrye.bjge.GameEngine.Util.Interfaces.IDestructible;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.IGameSpace;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -26,7 +29,7 @@ import java.util.List;
         property = "@id"
 )
 
-public abstract class Object3DAbstract implements IGameSpace {
+public abstract class Object3DAbstract implements IGameSpace, IDestructible {
 
     private Vector3f position;
     private Vector3f globalPosition;
@@ -299,6 +302,12 @@ public abstract class Object3DAbstract implements IGameSpace {
         return mainBehaviour.isActive()&&(
                 (EngineManager.getInstance().isInEditMode()&& mainBehaviour.getClass().isAnnotationPresent(EditorBehaviour.class))
                         ||!EngineManager.getInstance().isInEditMode());
+
+    }
+    @Override
+    public final void Destroy(){
+        EngineManager.getInstance().getBjeInternalCommandManager().addToQueue(new ObjectDeleteCommand(this));
+
 
     }
 

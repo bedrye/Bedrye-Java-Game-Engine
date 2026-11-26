@@ -2,6 +2,7 @@ package com.bedrye.bjge.GameEngine.Objects.Editor.UI.Fields;
 
 import com.bedrye.bjge.GameEngine.EngineManager;
 import com.bedrye.bjge.GameEngine.Objects.BJEEditorScene;
+import com.bedrye.bjge.GameEngine.Util.Commands.ObjectAddScriptCommand;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.ICommand;
 import imgui.ImGui;
 
