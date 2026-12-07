@@ -6,6 +6,7 @@ import com.bedrye.bjge.GameEngine.EngineManager;
 import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEUIInspector;
 import com.bedrye.bjge.GameEngine.Scripts.MainBehaviour;
 import com.bedrye.bjge.GameEngine.Util.Annotation.EditorBehaviour;
+import com.bedrye.bjge.GameEngine.Util.Annotation.InspectorVisible;
 import com.bedrye.bjge.GameEngine.Util.Commands.ObjectDeleteCommand;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.ICommand;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.IDestructible;
@@ -36,7 +37,8 @@ public abstract class Object3DAbstract implements IGameSpace, IDestructible {
     private Vector3f rotation;
     private Vector3f scale;
     private IGameSpace parent;
-    private String name;
+    @InspectorVisible
+    String name;
     @JsonIgnore
     private Matrix4f transform = new Matrix4f();
 

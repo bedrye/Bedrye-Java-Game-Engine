@@ -22,6 +22,14 @@ public class BJEUIStringField implements BJEUIField,BJEUISettableField {
 
 
     }
+    public BJEUIStringField(Field field, Object o,int size) throws IllegalAccessException {
+        this.field= field;
+        this.o = o;
+        prefix=field.getType().getSimpleName() + " " + field.getName();
+        imString= new ImString((String)field.get(o),size);
+
+
+    }
     @Override
     public void showField() {
         ImGui.inputText(prefix, imString);
@@ -33,7 +41,7 @@ public class BJEUIStringField implements BJEUIField,BJEUISettableField {
 
     public boolean isChanged() {
         try {
-            return imString.get()!=field.get(o);
+            return !imString.get().equals(field.get(o));
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }

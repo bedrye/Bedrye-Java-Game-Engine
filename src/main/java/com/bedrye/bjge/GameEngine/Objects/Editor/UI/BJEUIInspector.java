@@ -167,7 +167,7 @@ public class BJEUIInspector extends BJEUIWindow  {
 
 
             case "String":
-                return new BJEUIStringField(field,object);
+                return new BJEUIStringField(field,object,32);
 
             case "Vector3f":
                 return new BJEUIVector3fField(field,object);
@@ -178,7 +178,7 @@ public class BJEUIInspector extends BJEUIWindow  {
         }
     }
     public void inspectTransformation(Object3DAbstract object){
-
+        objectContext.fields.add(new BJEUINameField(object,"Name",32));
         objectContext.fields.add(new BJEUITransformPositionField(object,"Position"));
         objectContext.fields.add(new BJEUITransformRotationField(object,"Rotation"));
         objectContext.fields.add(new BJEUITransformScaleField(object,"Scale"));
