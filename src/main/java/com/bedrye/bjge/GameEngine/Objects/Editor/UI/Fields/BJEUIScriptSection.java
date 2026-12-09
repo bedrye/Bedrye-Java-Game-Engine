@@ -11,7 +11,6 @@ public class BJEUIScriptSection extends  BJEUISection{
     public BJEUIScriptSection(MainBehaviour main, BJEUIInspector inspector,int count) {
         fields = new ArrayList<>();
         fields.add(new BJEUIPush(count+""));
-        System.out.println(count);
         fields.add(new BJEUISeparatorField());
         fields.add(new BJEUITextField(main.getClass().getSimpleName()));
         inspector.initialInspection(main,fields);

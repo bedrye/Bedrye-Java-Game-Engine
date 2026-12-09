@@ -15,6 +15,8 @@ import com.bedrye.bjge.GameEngine.Util.Interfaces.IGameSpace;
 import imgui.ImGui;
 import imgui.flag.ImGuiTreeNodeFlags;
 
+import java.lang.ref.WeakReference;
+
 public class BJEUISceneHierarchy extends BJEUIWindow{
 
 
@@ -85,7 +87,6 @@ public class BJEUISceneHierarchy extends BJEUIWindow{
 
                     if(object3DAbstract1!=null)
                         command = new ObjectChangeParentCommand(object3DAbstract,object3DAbstract1);
-
 
 
             ImGui.endDragDropTarget();

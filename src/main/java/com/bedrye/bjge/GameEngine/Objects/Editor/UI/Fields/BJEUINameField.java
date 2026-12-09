@@ -28,7 +28,7 @@ public class BJEUINameField implements BJEUIField,BJEUISettableField {
 
     public boolean isChanged() {
 
-            return !imString.get().equals(object.getName()) ;
+            return !imString.get().equals(object.getName())&&!imString.get().equals("") ;
 
     }
     @Override

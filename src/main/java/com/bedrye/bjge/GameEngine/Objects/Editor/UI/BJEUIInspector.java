@@ -9,6 +9,7 @@ import com.bedrye.bjge.GameEngine.Util.BJEResource;
 import com.bedrye.bjge.GameEngine.Util.Commands.*;
 import imgui.ImGui;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
@@ -173,7 +174,7 @@ public class BJEUIInspector extends BJEUIWindow  {
                 return new BJEUIVector3fField(field,object);
 
             default:
-                return new BJEUITextField("field.getType().getSimpleName() + \" \" + field.getName()");
+                return new BJEUITextField(field.getType().getSimpleName() + " " + field.getName());
 
         }
     }
