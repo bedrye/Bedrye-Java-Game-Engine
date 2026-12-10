@@ -13,6 +13,7 @@ import com.bedrye.bjge.GameEngine.Util.Commands.ObjectSelectCommand;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.ICommand;
 import com.bedrye.bjge.GameEngine.Util.Interfaces.IGameSpace;
 import imgui.ImGui;
+import imgui.flag.ImGuiMouseButton;
 import imgui.flag.ImGuiTreeNodeFlags;
 
 import java.lang.ref.WeakReference;
@@ -29,7 +30,7 @@ public class BJEUISceneHierarchy extends BJEUIWindow{
 
             showContextMenu(EngineManager.getInstance().getActiveScene());
             if (ImGui.beginDragDropTarget()) {
-                Object3DAbstract object3DAbstract1 = ImGui.acceptDragDropPayload("SceneHierarchy");
+                Object3DAbstract object3DAbstract1 = ImGui.acceptDragDropPayload(Object3DAbstract.class.getSimpleName());
 
                 if (object3DAbstract1 != null)
                     EngineManager.getInstance().getActiveScene().setAsParent(object3DAbstract1);
@@ -69,13 +70,18 @@ public class BJEUISceneHierarchy extends BJEUIWindow{
         }
         if (ImGui.treeNodeEx( object3DAbstract.hashCode(),flag,object3DAbstract.getName()))
         {
-            if (ImGui.isItemClicked())
-            {
-               command = new ObjectSelectCommand(object3DAbstract);
+
+            if (ImGui.isItemHovered()
+                    && ImGui.isMouseReleased(ImGuiMouseButton.Left)
+                    && !ImGui.isItemToggledOpen()
+                    && ImGui.getDragDropPayload() == null
+            ) {
+                command = new ObjectSelectCommand(object3DAbstract);
             }
             if (ImGui.beginDragDropSource())
             {
-                ImGui.setDragDropPayload("SceneHierarchy",object3DAbstract);
+
+                ImGui.setDragDropPayload(Object3DAbstract.class.getSimpleName(),object3DAbstract);
                 ImGui.text(object3DAbstract.getName());
 
                 ImGui.endDragDropSource();
@@ -83,7 +89,7 @@ public class BJEUISceneHierarchy extends BJEUIWindow{
 
             }
             if (ImGui.beginDragDropTarget()) {
-                Object3DAbstract object3DAbstract1 = ImGui.acceptDragDropPayload("SceneHierarchy");
+                Object3DAbstract object3DAbstract1 = ImGui.acceptDragDropPayload(Object3DAbstract.class.getSimpleName());
 
                     if(object3DAbstract1!=null)
                         command = new ObjectChangeParentCommand(object3DAbstract,object3DAbstract1);
@@ -91,6 +97,7 @@ public class BJEUISceneHierarchy extends BJEUIWindow{
 
             ImGui.endDragDropTarget();
             }
+
             showContextMenu(object3DAbstract);
             for (Object3DAbstract obj : object3DAbstract.getChildList())
                 addTreeNode(obj);

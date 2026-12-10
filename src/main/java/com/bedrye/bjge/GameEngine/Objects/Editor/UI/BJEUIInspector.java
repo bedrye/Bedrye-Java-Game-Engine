@@ -141,43 +141,61 @@ public class BJEUIInspector extends BJEUIWindow  {
 
     }
 
-
-
+    private static Object resolveFieldValue(Field field, Object owner) throws IllegalAccessException {
+        Object rawValue = field.get(owner);
+        if (WeakReference.class.isAssignableFrom(field.getType()) || rawValue instanceof WeakReference<?>) {
+            WeakReference<?> weakRef = (WeakReference<?>) rawValue;
+            return weakRef != null ? weakRef.get() : null;
+        }
+        return rawValue;
+    }
+    private static Class<?> resolveEffectiveType(Field field, Object resolvedValue) {
+        if (WeakReference.class.isAssignableFrom(field.getType())) {
+            return resolvedValue != null ? resolvedValue.getClass() : Object.class;
+        }
+        return field.getType();
+    }
     private static BJEUIField fieldCheck(Field field,Object object) throws IllegalAccessException {
 
-        if (BJEResource.class.isAssignableFrom(field.getType())){
-            return new BJEUIResourceField(field,object);
+        Object value = resolveFieldValue(field, object);
+        Class<?> effectiveType = resolveEffectiveType(field, value);
 
+        if (WeakReference.class.isAssignableFrom(field.getType())) {
+            return new BJEUIWeakReferenceResourceField(field,object);
         }
-        switch (field.getType().getSimpleName()) {
-            case "boolean":
-                return new BJEUIBoolField(field,object);
 
+        if (BJEUIDragSource.class.isAssignableFrom(effectiveType)) {
+            return new BJEUIResourceField(field, object);
+        }
+
+        switch (effectiveType.getSimpleName()) {
+            case "boolean":
+
+                return new BJEUIBoolField(field, object);
 
             case "int":
-                return  new BJEUIIntField(field,object);
 
-
+                return new BJEUIIntField(field, object);
 
             case "float":
-                return new BJEUIFloatField(field,object);
 
+                return new BJEUIFloatField(field, object);
 
             case "double":
-                return new BJEUIDoubleField(field,object);
 
+                return new BJEUIDoubleField(field, object);
 
             case "String":
-                return new BJEUIStringField(field,object,32);
+                return new BJEUIStringField(field, object, 32);
 
             case "Vector3f":
-                return new BJEUIVector3fField(field,object);
+                return new BJEUIVector3fField(field, object);
 
             default:
-                return new BJEUITextField(field.getType().getSimpleName() + " " + field.getName());
-
+                return new BJEUITextField(effectiveType.getSimpleName() + " " + field.getName());
         }
     }
+
     public void inspectTransformation(Object3DAbstract object){
         objectContext.fields.add(new BJEUINameField(object,"Name",32));
         objectContext.fields.add(new BJEUITransformPositionField(object,"Position"));

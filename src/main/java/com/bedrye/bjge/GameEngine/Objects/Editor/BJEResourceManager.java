@@ -66,6 +66,7 @@ public class BJEResourceManager {
         resources.put("INTERNAL\\whitetexture.png",new BJETexture("INTERNAL","whitetexture.png"));
         resources.put("INTERNAL\\textbutton.png",new BJETexture("INTERNAL","textbutton.png"));
         resources.put("INTERNAL\\scenebutton.png",new BJETexture("INTERNAL","scenebutton.png"));
+        resources.put("INTERNAL\\nofile.png",new BJETexture("INTERNAL","nofile.png"));
         resources.put("INTERNAL\\SimpleGizmoShader.glsl",new BasicProgramShader("INTERNAL","SimpleGizmoShader.glsl"));
         resources.put("INTERNAL\\SimpleBuiltInShader.glsl",new BasicProgramShader("INTERNAL","SimpleBuiltInShader.glsl"));
         resources.put("INTERNAL\\sphere.obj",new BJEObjFile("INTERNAL","sphere.obj"));

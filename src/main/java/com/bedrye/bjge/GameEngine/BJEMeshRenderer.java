@@ -45,10 +45,17 @@ public class BJEMeshRenderer extends MainBehaviour {
     }
     @Override
     public void render() {
-        if(texture==null||mesh==null)
-            return;
-        if(mesh.getResource()!=meshRes)
-            setMesh(meshRes);
+        if(mesh==null || mesh.getResource()!=meshRes) {
+            if (meshRes != null)
+                setMesh(meshRes);
+            else return;
+        }
+        if(material==null|| material.getTexture()!=texture) {
+            if (texture != null)
+                setTexture(texture);
+            else return;
+        }
+
         texture.Bind();
         EngineManager.getInstance().getActiveScene().getShaderProgram().createMaterialUniform(material);
         EngineManager.getInstance().getActiveScene().getShaderProgram().UploadMatrix(getGameObject().getTransformMatrix(),"modelMatrix");

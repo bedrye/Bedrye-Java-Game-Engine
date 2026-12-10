@@ -3,7 +3,9 @@ package com.bedrye.bjge.GameEngine.Objects;
 
 
 import com.bedrye.bjge.GameEngine.EngineManager;
+import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEUIDragSource;
 import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEUIInspector;
+import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEUIVisible;
 import com.bedrye.bjge.GameEngine.Scripts.MainBehaviour;
 import com.bedrye.bjge.GameEngine.Util.Annotation.EditorBehaviour;
 import com.bedrye.bjge.GameEngine.Util.Annotation.InspectorVisible;
@@ -15,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+import imgui.ImGui;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -30,7 +33,7 @@ import java.util.List;
         property = "@id"
 )
 
-public abstract class Object3DAbstract implements IGameSpace, IDestructible {
+public abstract class Object3DAbstract implements IGameSpace, IDestructible, BJEUIVisible, BJEUIDragSource {
 
     private Vector3f position;
     private Vector3f globalPosition;
@@ -313,6 +316,36 @@ public abstract class Object3DAbstract implements IGameSpace, IDestructible {
 
     }
 
+    @Override
+    public void show() {
+        ImGui.pushID(name);
+            ImGui.selectable(name);
+
+
+
+    }
+    @Override
+    public void DragStart() {
+        if (ImGui.beginDragDropSource())
+        {
+            ImGui.setDragDropPayload(getPayloadName(),this);
+            ImGui.text(name);
+
+            ImGui.endDragDropSource();
+
+
+        }
+    }
+    @Override
+    public void hide() {
+        ImGui.popID();
+    }
+
+    @JsonIgnore
+    @Override
+    public String getPayloadName(){
+        return Object3DAbstract.class.getSimpleName();
+    }
 }
 
 
