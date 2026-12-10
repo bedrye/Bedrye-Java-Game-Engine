@@ -1,7 +1,9 @@
 package com.bedrye.bjge.GameEngine.Scripts;
 
+import com.bedrye.bjge.GameEngine.EngineManager;
 import com.bedrye.bjge.GameEngine.Listeners.KeyListener;
 import com.bedrye.bjge.GameEngine.Listeners.MouseListener;
+import com.bedrye.bjge.GameEngine.Objects.Editor.UI.BJEEditorViewport;
 import com.bedrye.bjge.GameEngine.Util.Annotation.EditorBehaviour;
 
 import static org.lwjgl.glfw.GLFW.*;
@@ -10,6 +12,7 @@ public class SimpleCameraControl extends MainBehaviour{
 
     @Override
     public void update() {
+        if(!MouseListener.getInstance().isInWindow(EngineManager.getInstance().getActiveScene().findWindowByType(BJEEditorViewport.class))) return;
         if (KeyListener.getInstance().isKeyPressed(GLFW_KEY_W)) {
             float l  =0.1f* (float)Math.cos(Math.toRadians(getGameObject().getRotationX()));
             getGameObject().setLocalPosY(getGameObject().getLocalPosY() - 0.1f* (float)Math.sin(Math.toRadians(getGameObject().getRotationX())));

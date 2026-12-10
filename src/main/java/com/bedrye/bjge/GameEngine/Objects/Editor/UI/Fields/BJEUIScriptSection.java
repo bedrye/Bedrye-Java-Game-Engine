@@ -16,6 +16,8 @@ public class BJEUIScriptSection extends  BJEUISection{
         fields.add(new BJEUITextField(main.getClass().getSimpleName()));
         fields.add(new BJEUISameLineField());
         fields.add(new BJEUIButtonField(new UIObjectRemoveScriptCommand(main,inspector.getObject3DAbstract(),inspector,this),"-"));
+        //fields.add(new BJEUISameLineField());
+        //fields.add(new BJEUIButtonField(new UIObjectRemoveScriptCommand(main,inspector.getObject3DAbstract(),inspector,this),"..."));
         inspector.initialInspection(main,fields);
 
         fields.add(new BJEUIPop());

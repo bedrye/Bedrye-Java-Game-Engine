@@ -9,10 +9,12 @@ import imgui.ImGui;
 public class BJEUIButtonField implements BJEUIField{
     String content;
     ICommand command;
+
     public BJEUIButtonField(ICommand command, String content){
         this.content = content;
         this.command = command;
     }
+
     @Override
     public void showField() {
         if(ImGui.button(content)) {

@@ -110,4 +110,8 @@ public final class MouseListener {
         return -1;
 
     }
+    public boolean isInWindow(BJEUIWindow window){
+        return( getPosY()>=window.getBounds().y&&getPosY()<=window.getBounds().w&&getPosX()>=window.getBounds().x&&getPosX()<=window.getBounds().z);
+
+    }
 }
